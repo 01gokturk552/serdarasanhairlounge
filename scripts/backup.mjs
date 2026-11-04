@@ -4,8 +4,9 @@ import { appendFile, mkdir, unlink } from "node:fs/promises";
 import { createWriteStream } from "node:fs";
 import { resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
-import { loadEnvConfig } from "@next/env";
+import nextEnv from "@next/env";
 
+const { loadEnvConfig } = nextEnv;
 loadEnvConfig(process.cwd());
 const databaseUrl = process.env.DATABASE_URL;
 const outputDirectory = process.env.BACKUP_DIRECTORY;
