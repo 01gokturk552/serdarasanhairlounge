@@ -1,13 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #171713;
-  --paper: #f3f1eb;
-  --white: #faf9f5;
-  --muted: #89877f;
-  --line: rgba(31, 31, 26, 0.14);
-  --gold: #b7925b;
-  --gold-light: #d3b27e;
+  color-scheme: dark;
+  --ink: #f0eee7;
+  --paper: #111310;
+  --white: #1a1c18;
+  --muted: #b2b0a7;
+  --line: rgba(232, 229, 216, 0.15);
+  --gold: #c5a46d;
+  --gold-light: #e0c68f;
+  --surface: #1a1c18;
+  --surface-raised: #20221d;
+  --surface-soft: #252720;
   --font-display: "Iowan Old Style", "Baskerville Old Face", "Palatino Linotype", Georgia, serif;
   --font-body: "Avenir Next", Avenir, "Segoe UI", sans-serif;
 }
@@ -783,4 +787,117 @@ h1 em, h2 em { color: var(--gold-light); font-weight: 400; }
   .calendar-toolbar { align-items: flex-start; flex-direction: column; }
   .calendar-appointment-list { overflow-x: auto; padding: 14px; }
   .calendar-appointment-list article { min-width: 700px; }
+}
+
+.main-nav a, .customer-account-link { color: var(--muted); }
+.main-nav a:hover, .customer-account-link:hover, .service-book, .team-details .text-link,
+.booking-empty a, .consent-label a, .privacy-page .back-link, .site-preview-link { color: var(--gold-light); }
+.dark-eyebrow, .campaign-inner .eyebrow { color: var(--gold-light); }
+.button, .outline-button:hover, .circle-arrow:hover { color: #171611; }
+.button:hover { background: #d4b77f; border-color: #d4b77f; }
+.back-button, .booking-empty { color: var(--muted); }
+.booking-empty a, .back-button:hover { color: var(--gold-light); }
+.circle-arrow:hover { border-color: var(--gold); background: var(--gold); }
+.services-section, .campaign-strip, .visit-section, .admin-shell, .management-page,
+.customer-portal, .calendar-page, .admin-login-page { background: var(--paper); }
+.service-grid { background: rgba(232,229,216,.12); border-color: rgba(232,229,216,.12); }
+.service-card, .admin-topbar, .stat-card, .appointments-table-wrap, .management-form,
+.management-list, .hours-management, .business-settings-form, .customer-portal-card,
+.customer-appointment-card, .calendar-scroll, .calendar-appointment-list { background: var(--surface); }
+.service-card:hover { background: var(--surface-raised); }
+.service-meta strong, .customer-operation-summary h3, .appointments-table td strong { color: var(--ink); }
+.service-index, .intro-kicker, .intro-caption, .intro-bottom p, .section-aside, .service-card > p,
+.service-meta span, .team-details p, .review-rating span, .review-empty, .campaign-list p,
+.visit-details p, .admin-breadcrumb, .today-label, .stat-card > span, .stat-card > small,
+.appointments-table th, .appointments-table td, .appointments-table td small,
+.appointment-count, .admin-footer-note, .management-intro, .management-tabs button,
+.management-form label > span, .management-list-item p, .management-empty, .hours-label,
+.business-fields-grid label > span, .management-list-item small, .customer-operation-summary p,
+.customer-operation-summary small, .customer-operation-fields label > span,
+.report-date-fields label > span, .empty-note, .customer-appointment-heading p:not(.eyebrow),
+.portal-login-form label > span, .waitlist-form label > span, .portal-reschedule > label > span,
+.portal-review-form label > span, .calendar-date-control label > span,
+.calendar-appointment-list article label > span, .calendar-appointment small,
+.calendar-appointment-list article small, .step-help, .option-main small,
+.booking-fields label > span, .slot-heading, .slots-message, .booking-success > p:not(.eyebrow),
+.success-date, .admin-login-help, .admin-login-card label > span, .admin-home-link,
+.privacy-page p, .privacy-page li { color: var(--muted); }
+.service-book, .management-tabs button.selected, .hours-status, .booking-progress span.progress-active,
+.slot-heading span:last-child, .customer-portal-header h1 em, .management-header h1 em,
+.admin-section-heading h2 em, .booking-step h2 em, .booking-success h2 em { color: var(--gold-light); }
+.campaign-list article { border-color: var(--line); }
+.campaign-list .text-link { color: var(--gold-light); }
+.visit-details > div { color: var(--gold-light); }
+.outline-button { border-color: rgba(232,229,216,.25); color: var(--ink); }
+.review-card blockquote { color: #e4e0d6; }
+.review-card > p { color: var(--muted); }
+.team-photo { background-color: var(--surface-soft); }
+.team-photo > span { color: rgba(240,238,231,.3); }
+.final-cta, .craft-section { background: #171915; }
+.site-footer { background: #0c0e0b; }
+.booking-option:hover, .booking-option.option-selected, .portal-reschedule { background: var(--surface-raised); }
+.booking-progress span { color: var(--muted); }
+.option-check { border-color: rgba(232,229,216,.35); }
+.booking-option > strong { color: var(--ink); }
+.booking-fields input, .booking-fields select, .booking-fields textarea,
+.admin-login-card input, .management-form input, .management-form textarea,
+.business-fields-grid input, .business-fields-grid textarea, .operations-list-heading input,
+.customer-operation-fields input, .customer-operation-fields textarea, .report-date-fields input,
+.portal-login-form input, .portal-login-form select, .waitlist-form input, .waitlist-form select,
+.portal-review-form select, .portal-review-form textarea, .portal-reschedule input,
+.portal-slot-list button, .calendar-date-control input, .calendar-appointment-list article input,
+.calendar-appointment-list article select, .hours-row input[type="time"] {
+  border-color: var(--line);
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+.portal-slot-list button.selected { background: rgba(197,164,109,.18); color: var(--gold-light); }
+.admin-login-card, .business-settings-form { background: var(--surface); }
+.admin-login-card { box-shadow: 0 18px 65px rgba(0,0,0,.32); }
+.admin-topbar { border-bottom-color: var(--line); }
+.stat-card, .appointments-table-wrap, .management-form, .management-list, .hours-management,
+.business-settings-form, .customer-portal-card, .customer-appointment-card, .calendar-scroll,
+.calendar-appointment-list { border-color: var(--line); }
+.appointments-table th, .appointments-table td, .management-list-item,
+.customer-operation-card, .customer-portal-header, .management-header, .management-tabs,
+.portal-review-form { border-color: var(--line); }
+.appointments-table td strong { color: var(--ink); }
+.appointments-table td, .appointment-actions button, .appointment-actions select,
+.management-item-actions button, .management-toggle, .management-list-item > button,
+.customer-operation-summary button { color: var(--muted); }
+.management-item-actions button, .management-toggle, .management-list-item > button,
+.customer-operation-summary button, .appointment-actions button, .appointment-actions select {
+  border-color: var(--line);
+}
+.management-item-actions button:hover, .management-list-item > button:hover,
+.customer-operation-summary button:hover, .appointment-actions button:hover { color: var(--gold-light); }
+.hours-row, .hours-editor { border-color: var(--line); }
+.hours-row { border-bottom-color: var(--line); }
+.hours-closed, .calendar-time-column { background: var(--surface-raised); }
+.weekday-choices, .hours-row input[type="time"] { border-color: var(--line); }
+.closed-toggle strong, .management-list-item h3, .customer-appointment-heading h3,
+.customer-portal-header h1, .management-header h1, .admin-topbar h1 { color: var(--ink); }
+.customer-review-note { color: #a7c99c; }
+.management-message.message-error { border-color: #834c42; background: #2a1b18; color: #f1b3a5; }
+.management-message.message-success { border-color: #476943; background: #192419; color: #b9d8ae; }
+.status-pill, .calendar-appointment { color: #ebe8de; }
+.status-pending, .calendar-appointment.status-pending { border-color: #806b43; background: #332b1e; color: #ead09a; }
+.status-confirmed, .calendar-appointment.status-confirmed { border-color: #4b7048; background: #1e2c1c; color: #c0d8b8; }
+.status-completed, .calendar-appointment.status-completed { border-color: #5a6250; background: #252a21; color: #d0d5c7; }
+.status-cancelled, .status-rejected, .status-no_show,
+.calendar-appointment.status-cancelled, .calendar-appointment.status-rejected {
+  border-color: #805348;
+  background: #2d201d;
+  color: #e8b6a8;
+}
+.calendar-column-header { color: var(--muted); }
+.calendar-time-slot { border-bottom-color: rgba(232,229,216,.08); color: var(--muted); }
+.calendar-day-track { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 23px, rgba(232,229,216,.1) 23px, rgba(232,229,216,.1) 24px); }
+.calendar-appointment-list article { border-top-color: var(--line); }
+.privacy-warning { border-color: #806b43; background: #332b1e; color: #ead09a !important; }
+.form-error { color: #f1a99b; }
+input::placeholder, textarea::placeholder { color: #89877f; opacity: 1; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
 }
