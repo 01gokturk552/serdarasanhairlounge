@@ -15,6 +15,9 @@ export async function POST(request: Request) {
   if (!phone) return NextResponse.json({ error: "Telefonunuzu doğrulayın." }, { status: 401 });
   const parsed = reviewSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Yorum bilgilerini kontrol edin." }, { status: 400 });
+  if (!process.env.DATABASE_URL) {
+    return NextResponse.json({ error: "Randevu altyapısı henüz yapılandırılmadı." }, { status: 503 });
+  }
   try {
     const result = await getPool().query(
       `INSERT INTO reviews (appointment_id, customer_id, employee_id, rating, comment)

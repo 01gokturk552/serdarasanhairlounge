@@ -17,6 +17,9 @@ export async function POST(request: Request) {
   const parsed = waitlistSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Bekleme listesi bilgilerini kontrol edin." }, { status: 400 });
   const { serviceId, employeeId, preferredStart, preferredEnd } = parsed.data;
+  if (!process.env.DATABASE_URL) {
+    return NextResponse.json({ error: "Randevu altyapısı henüz yapılandırılmadı." }, { status: 503 });
+  }
   if (new Date(preferredStart) <= new Date() || new Date(preferredEnd).getTime() - Date.now() > 60 * 86400000) {
     return NextResponse.json({ error: "Tarih gelecek 60 gün içinde olmalı." }, { status: 400 });
   }

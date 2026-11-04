@@ -32,6 +32,9 @@ export async function POST(request: Request) {
     if (!parsed.success) return NextResponse.json({ error: "Telefon numarasını kontrol edin." }, { status: 400 });
     const phone = normalizePhone(parsed.data.phone);
     if (!phone) return NextResponse.json({ error: "Geçerli bir telefon numarası girin." }, { status: 400 });
+    if (!process.env.DATABASE_URL) {
+      return NextResponse.json({ error: "Randevu altyapısı henüz yapılandırılmadı." }, { status: 503 });
+    }
 
     try {
       const pool = getPool();
@@ -76,6 +79,9 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Doğrulama kodunu kontrol edin." }, { status: 400 });
   const phone = normalizePhone(parsed.data.phone);
   if (!phone) return NextResponse.json({ error: "Telefon numarasını kontrol edin." }, { status: 400 });
+  if (!process.env.DATABASE_URL) {
+    return NextResponse.json({ error: "Randevu altyapısı henüz yapılandırılmadı." }, { status: 503 });
+  }
 
   const client = await getPool().connect();
   try {

@@ -162,14 +162,19 @@ export default async function Home() {
       <section className="intro-section section-wrap" id="hikayemiz">
         <div className="intro-kicker"><span className="section-number">01 /</span><span>HİKÂYEMİZ</span></div>
         <div className="intro-copy">
-          <p className="eyebrow dark-eyebrow">GELENEKSEL USTALIK, MODERN YORUM</p>
-          <h2>Stil, kendini<br />iyi hissettiğin <em>yerdir.</em></h2>
+          <p className="eyebrow dark-eyebrow">İYİ BİR DENEYİMİN BAŞLANGICI</p>
+          <h2>Koltukta geçen<br />vakit, <em>sana ait.</em></h2>
           <div className="intro-bottom">
             <p>
-              Kişisel stiline, saçının dokusuna ve gününe uyum sağlayan bir dokunuş.
-              İyi bir berber deneyiminin küçük ama önemli detaylarda saklı olduğuna inanıyoruz.
+              Ne istediğini konuşur, saçının ihtiyacını birlikte değerlendiririz.
+              Sen kendine ayırdığın vaktin tadını çıkar; detaylarla biz ilgileniriz.
             </p>
             <a className="circle-arrow" href="#hizmetler" aria-label="Hizmetleri keşfet"><ArrowDown size={19} /></a>
+          </div>
+          <div className="experience-values" aria-label="Salon yaklaşımımız">
+            <div><span>01</span><strong>Önce dinleriz</strong><small>Beklentini ve tarzını anlamak için.</small></div>
+            <div><span>02</span><strong>Birlikte karar veririz</strong><small>Sana uygun kesim ve bakımı seçmek için.</small></div>
+            <div><span>03</span><strong>Özenle tamamlarız</strong><small>Randevunun her detayında.</small></div>
           </div>
         </div>
         <div className="intro-image" role="img" aria-label="Berberin makasla saç kesimi" />

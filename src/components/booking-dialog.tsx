@@ -130,8 +130,14 @@ export default function BookingDialog({
     setServiceId(selectedServiceId ?? "");
     setEmployeeId(selectedEmployeeId ?? "");
     setDate("");
+    setLoadingSlots(false);
     setSlots([]);
     setSelectedSlot(null);
+    setFirstName("");
+    setLastName("");
+    setPhone("");
+    setNote("");
+    setPrivacyConsent(false);
     setError("");
     setBookingNumber("");
     setWhatsappConsent(false);
@@ -187,7 +193,7 @@ export default function BookingDialog({
                 <span className="brand-mark"><span>SA</span></span>
                 <span className="brand-copy"><strong>RANDEVU</strong><small>SAÇINA İYİ BAK</small></span>
               </a>
-              <button className="icon-button" type="button" aria-label="Randevu penceresini kapat" onClick={() => setOpen(false)}><X size={20} /></button>
+              <button className="icon-button" type="button" aria-label="Randevu penceresini kapat" autoFocus onClick={() => setOpen(false)}><X size={20} /></button>
             </div>
 
             {step < 4 && (
@@ -210,6 +216,7 @@ export default function BookingDialog({
                       <button
                         key={item.id}
                         type="button"
+                        aria-pressed={serviceId === item.id}
                         className={`booking-option ${serviceId === item.id ? "option-selected" : ""}`}
                         onClick={() => setServiceId(item.id)}
                       >
@@ -236,7 +243,7 @@ export default function BookingDialog({
             {step === 2 && (
               <div className="booking-step">
                 <p className="eyebrow dark-eyebrow">02 — UYGUN ZAMANI BUL</p>
-                <h2>Takvimini <em>seç.</em></h2>
+                <h2 id="booking-title">Takvimini <em>seç.</em></h2>
                 <div className="booking-fields booking-fields-row">
                   <label>
                     <span>BERBER</span>
@@ -254,7 +261,7 @@ export default function BookingDialog({
                     <span>TARİH</span>
                     <input type="date" min={dateBounds.min} max={dateBounds.max} value={date} onChange={(event) => {
                       setDate(event.target.value);
-                      setLoadingSlots(true);
+                      setLoadingSlots(Boolean(event.target.value));
                       setSelectedSlot(null);
                       setError("");
                     }} required />
@@ -271,6 +278,7 @@ export default function BookingDialog({
                       <button
                         type="button"
                         key={`${slot.employeeId}-${slot.startsAt}`}
+                        aria-pressed={selectedSlot?.startsAt === slot.startsAt && selectedSlot.employeeId === slot.employeeId}
                         className={`slot-button ${selectedSlot?.startsAt === slot.startsAt && selectedSlot.employeeId === slot.employeeId ? "slot-selected" : ""}`}
                         onClick={() => { setSelectedSlot(slot); setError(""); }}
                       >
@@ -292,7 +300,7 @@ export default function BookingDialog({
             {step === 3 && service && selectedSlot && (
               <form className="booking-step" onSubmit={submitAppointment}>
                 <p className="eyebrow dark-eyebrow">03 — BİLGİLERİNİ GİR</p>
-                <h2>Son bir <em>adım.</em></h2>
+                <h2 id="booking-title">Son bir <em>adım.</em></h2>
                 <div className="booking-summary">
                   <div><span>HİZMET</span><strong>{service.name}</strong></div>
                   <div><span>USTA</span><strong>{selectedSlot.employeeName}</strong></div>
@@ -327,7 +335,7 @@ export default function BookingDialog({
               <div className="booking-success">
                 <span className="success-icon"><Check size={28} /></span>
                 <p className="eyebrow dark-eyebrow">RANDEVU TALEBİN ALINDI</p>
-                <h2>Görüşmek <em>üzere.</em></h2>
+                <h2 id="booking-title">Görüşmek <em>üzere.</em></h2>
                 <p>Randevu talebin salonun onayını bekliyor. Referans numaranı sakla.</p>
                 <div className="booking-reference"><span>RANDEVU NUMARAN</span><strong>{bookingNumber}</strong></div>
                 {selectedSlot && <p className="success-date"><Clock3 size={15} /> {formatSlot(selectedSlot.startsAt)}</p>}

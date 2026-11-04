@@ -901,3 +901,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   outline: 2px solid var(--gold-light);
   outline-offset: 3px;
 }
+.experience-values { margin-top: 30px; border-top: 1px solid var(--line); }
+.experience-values > div { min-height: 58px; display: grid; grid-template-columns: 32px 1fr; align-content: center; column-gap: 10px; border-bottom: 1px solid var(--line); }
+.experience-values > div > span { grid-row: span 2; align-self: center; color: var(--gold); font-family: var(--font-display); font-size: 13px; }
+.experience-values strong { font-size: 10px; font-weight: 550; }
+.experience-values small { margin-top: 4px; color: var(--muted); font-size: 9px; }
+.portal-reschedule .portal-slot-list:empty { display: none; }

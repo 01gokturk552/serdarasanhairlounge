@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CalendarDays, Check, LoaderCircle, LogOut, MessageCircle, Star } from "lucide-react";
 
@@ -29,6 +29,20 @@ const statusNames: Record<string, string> = {
   no_show: "Gelmedi",
 };
 
+function getDateBounds() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Istanbul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const value = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? "";
+  const min = `${value("year")}-${value("month")}-${value("day")}`;
+  const max = new Date(`${min}T00:00:00.000Z`);
+  max.setUTCDate(max.getUTCDate() + 60);
+  return { min, max: max.toISOString().slice(0, 10) };
+}
+
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("tr-TR", {
     weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit",
@@ -50,6 +64,11 @@ export default function CustomerPortal({ services }: { services: PortalService[]
   const [date, setDate] = useState("");
   const [slots, setSlots] = useState<Slot[]>([]);
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const dateBounds = getDateBounds();
+  const slotsRequest = useRef<AbortController | null>(null);
+
+  useEffect(() => () => slotsRequest.current?.abort(), []);
 
   async function loadAppointments() {
     const response = await fetch("/api/customer/appointments");
@@ -148,19 +167,46 @@ export default function CustomerPortal({ services }: { services: PortalService[]
 
   async function loadSlots(appointment: Appointment) {
     if (!date) {
-      setError("Önce yeni randevu tarihini seçin.");
+      setError("Yeni bir tarih seçin, ardından müsait saatleri görüntüleyin.");
       return;
     }
-    setRescheduleId(appointment.id);
+    slotsRequest.current?.abort();
+    const request = new AbortController();
+    slotsRequest.current = request;
+    setLoadingSlots(true);
+    setError("");
+    setNotice("");
     setSlots([]);
     setSelectedSlot(null);
-    const response = await fetch(`/api/availability?${new URLSearchParams({ serviceId: appointment.service_id, date })}`);
-    const result = await response.json();
-    if (!response.ok) {
-      setError(result.error ?? "Uygun saatler yüklenemedi.");
-      return;
+    try {
+      const response = await fetch(`/api/availability?${new URLSearchParams({ serviceId: appointment.service_id, date })}`, {
+        signal: request.signal,
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Uygun saatler yüklenemedi.");
+      setSlots(result.slots);
+      if (!result.slots.length) setNotice("Bu tarihte uygun saat bulunamadı. Başka bir gün deneyin.");
+    } catch (cause) {
+      if (cause instanceof DOMException && cause.name === "AbortError") return;
+      setError(cause instanceof Error ? cause.message : "Uygun saatler yüklenemedi.");
+    } finally {
+      if (slotsRequest.current === request) {
+        slotsRequest.current = null;
+        setLoadingSlots(false);
+      }
     }
-    setSlots(result.slots);
+  }
+
+  function openReschedule(appointment: Appointment) {
+    slotsRequest.current?.abort();
+    slotsRequest.current = null;
+    setRescheduleId(appointment.id);
+    setDate("");
+    setSlots([]);
+    setSelectedSlot(null);
+    setLoadingSlots(false);
+    setError("");
+    setNotice("");
   }
 
   async function reschedule(appointment: Appointment) {
@@ -289,13 +335,27 @@ export default function CustomerPortal({ services }: { services: PortalService[]
                   </div>
                   {upcoming && <div className="customer-appointment-actions">
                     <button className="back-button" type="button" disabled={working === appointment.id} onClick={() => void cancel(appointment)}>Randevuyu iptal et</button>
-                    <button className="back-button" type="button" onClick={() => void loadSlots(appointment)}>Saati değiştir</button>
+                    <button className="back-button" type="button" onClick={() => openReschedule(appointment)}>Saati değiştir</button>
                   </div>}
                   {rescheduleId === appointment.id && (
                     <div className="portal-reschedule">
-                      <label><span>YENİ TARİH</span><input type="date" value={date} onChange={(event) => { setDate(event.target.value); setSlots([]); setSelectedSlot(null); }} /></label>
-                      <button className="back-button" type="button" onClick={() => void loadSlots(appointment)}><CalendarDays size={14} /> Saatleri göster</button>
-                      <div className="portal-slot-list">{slots.map((slot) => <button key={`${slot.employeeId}-${slot.startsAt}`} className={selectedSlot === slot ? "selected" : ""} type="button" onClick={() => setSelectedSlot(slot)}>{formatDate(slot.startsAt)} · {slot.employeeName}</button>)}</div>
+                      <label><span>YENİ TARİH</span><input type="date" min={dateBounds.min} max={dateBounds.max} value={date} onChange={(event) => {
+                        slotsRequest.current?.abort();
+                        slotsRequest.current = null;
+                        setDate(event.target.value);
+                        setSlots([]);
+                        setSelectedSlot(null);
+                        setLoadingSlots(false);
+                        setError("");
+                        setNotice("");
+                      }} /></label>
+                      <button className="back-button" type="button" disabled={loadingSlots} onClick={() => void loadSlots(appointment)}>
+                        {loadingSlots ? <LoaderCircle className="spin" size={14} /> : <CalendarDays size={14} />}
+                        {loadingSlots ? "Saatler yükleniyor…" : "Saatleri göster"}
+                      </button>
+                      <div className="portal-slot-list">
+                        {slots.map((slot) => <button key={`${slot.employeeId}-${slot.startsAt}`} className={selectedSlot?.employeeId === slot.employeeId && selectedSlot.startsAt === slot.startsAt ? "selected" : ""} type="button" onClick={() => setSelectedSlot(slot)}>{formatDate(slot.startsAt)} · {slot.employeeName}</button>)}
+                      </div>
                       {selectedSlot && <button className="button" type="button" disabled={working === appointment.id} onClick={() => void reschedule(appointment)}>Yeni saati onayla</button>}
                     </div>
                   )}

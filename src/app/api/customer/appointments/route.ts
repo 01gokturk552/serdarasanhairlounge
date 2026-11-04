@@ -20,6 +20,9 @@ const appointmentActionSchema = z.discriminatedUnion("action", [cancelSchema, re
 export async function GET() {
   const phone = await getCustomerPhone();
   if (!phone) return NextResponse.json({ error: "Telefonunuzu doğrulayın." }, { status: 401 });
+  if (!process.env.DATABASE_URL) {
+    return NextResponse.json({ error: "Randevu altyapısı henüz yapılandırılmadı." }, { status: 503 });
+  }
   try {
     const result = await getPool().query(
       `SELECT appointments.id, appointments.booking_number, appointments.customer_name,
@@ -46,6 +49,9 @@ export async function GET() {
 export async function PATCH(request: Request) {
   const phone = await getCustomerPhone();
   if (!phone) return NextResponse.json({ error: "Telefonunuzu doğrulayın." }, { status: 401 });
+  if (!process.env.DATABASE_URL) {
+    return NextResponse.json({ error: "Randevu altyapısı henüz yapılandırılmadı." }, { status: 503 });
+  }
   const body: unknown = await request.json().catch(() => null);
   if (typeof body !== "object" || body === null || !("action" in body)) {
     return NextResponse.json({ error: "İşlem bilgisi geçersiz." }, { status: 400 });
