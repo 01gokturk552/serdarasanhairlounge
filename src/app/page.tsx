@@ -144,7 +144,7 @@ export default async function Home() {
           <a href="#iletisim">İletişim</a>
         </nav>
         <a className="customer-account-link" href="/appointments">Randevularım</a>
-        <a className="admin-site-link" href="/admin/login">Yönetim</a>
+        <a className="admin-site-link" href="/admin">Yönetim Paneli</a>
         <BookingDialog services={services} employees={employees} compact />
       </header>
 
@@ -356,6 +356,7 @@ export default async function Home() {
       </section>
 
       <footer className="site-footer">
+        <a className="footer-admin-link" href="/admin">Yönetim paneline giriş</a>
         <a className="brand footer-brand" href="#top">
           <span className="brand-mark brand-logo-image" style={{ backgroundImage: `url("${business.logo_url ?? "/hair-lounge-logo.jpg"}")`, backgroundSize: "cover", backgroundPosition: "center", border: 0 }}>
             {null}

@@ -109,6 +109,18 @@ button { color: inherit; }
   border-color: var(--gold);
   background: rgba(197,164,109,.08);
 }
+.footer-admin-link {
+  min-height: 38px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(224,198,143,.24);
+  color: var(--gold-light);
+  font-size: 9px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
 .customer-account-link:hover { color: #8a714d; }
 .button, .outline-button {
   min-height: 49px;
