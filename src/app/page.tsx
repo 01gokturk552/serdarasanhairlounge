@@ -214,7 +214,7 @@ export default async function Home() {
           ) : (
             <div className="empty-data">
               <Sparkles size={20} />
-              <p>{configured ? "Hizmet listemiz hazırlanıyor. Güncel bilgi için bize ulaşabilirsin." : "Online hizmet ve fiyat listesi yakında burada olacak."}</p>
+              <p>{configured ? "Yeni hizmetler yakında eklenecek." : "Hizmetler ve fiyatlar yakında burada."}</p>
             </div>
           )}
         </div>
