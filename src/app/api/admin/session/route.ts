@@ -5,8 +5,7 @@ import { clearSessionCookie, createSessionToken, hashLoginIdentifier, setSession
 import { getPool } from "@/lib/db";
 
 const loginSchema = z.object({
-  email: z.string().email().max(254),
-  password: z.string().min(1).max(200),
+  password: z.string().min(12).max(200),
 });
 const dummyPasswordHash = bcrypt.hash("unavailable-user-password", 12);
 
@@ -23,13 +22,12 @@ export async function POST(request: Request) {
   }
   const parsed = loginSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "E-posta veya şifre hatalı." }, { status: 400 });
+    return NextResponse.json({ error: "Şifre hatalı." }, { status: 400 });
   }
 
-  const email = parsed.data.email.trim().toLowerCase();
   const pool = getPool();
   try {
-    const identifier = hashLoginIdentifier(email);
+    const identifier = hashLoginIdentifier("single-admin-password-entry");
     const client = await pool.connect();
     let transactionStarted = false;
     try {
@@ -50,8 +48,7 @@ export async function POST(request: Request) {
       }
 
       const result = await client.query(
-        "SELECT id, email, password_hash, is_active FROM users WHERE lower(email) = $1 AND role IN ('admin', 'staff')",
-        [email],
+        "SELECT id, email, password_hash, is_active FROM users WHERE role = 'admin' AND is_active = true LIMIT 1",
       );
       const user = result.rows[0];
       const passwordMatches = await bcrypt.compare(
@@ -63,7 +60,7 @@ export async function POST(request: Request) {
         await client.query("INSERT INTO auth_login_attempts (identifier_hash) VALUES ($1)", [identifier]);
         await client.query("COMMIT");
         transactionStarted = false;
-        return NextResponse.json({ error: "E-posta veya şifre hatalı." }, { status: 401 });
+        return NextResponse.json({ error: "Şifre hatalı." }, { status: 401 });
       }
 
       await client.query("DELETE FROM auth_login_attempts WHERE identifier_hash = $1", [identifier]);

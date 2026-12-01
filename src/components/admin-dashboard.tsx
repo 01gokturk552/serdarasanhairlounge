@@ -118,7 +118,7 @@ export default function AdminDashboard({ user, stats, appointments: initialAppoi
     try {
       const response = await fetch("/api/admin/session", { method: "DELETE" });
       if (!response.ok) throw new Error("Oturum kapatılamadı.");
-      router.replace("/admin/login");
+      router.replace("/salon-kontrol");
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Oturum kapatılamadı.");

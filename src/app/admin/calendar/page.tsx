@@ -8,6 +8,6 @@ export const instant = false;
 export default async function CalendarPage() {
   await connection();
   const user = await getCurrentUser();
-  if (!user) redirect("/admin/login");
+  if (!user) redirect("/salon-kontrol");
   return <AdminCalendar user={{ name: user.employee_name ?? user.email, role: user.role }} />;
 }

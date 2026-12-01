@@ -9,7 +9,7 @@ export const instant = false;
 export default async function AdminPage() {
   await connection();
   const user = await getCurrentUser();
-  if (!user) redirect("/admin/login");
+  if (!user) redirect("/salon-kontrol");
 
   const pool = getPool();
   const [statsResult, appointmentsResult] = await Promise.all([

@@ -14,7 +14,7 @@ export const instant = false;
 export default async function ManagementPage() {
   await connection();
   const user = await getCurrentUser();
-  if (!user) redirect("/admin/login");
+  if (!user) redirect("/salon-kontrol");
   if (user.role !== "admin") redirect("/admin");
 
   const pool = getPool();

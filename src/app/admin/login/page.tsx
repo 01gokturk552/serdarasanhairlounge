@@ -7,7 +7,6 @@ import { ArrowRight, LoaderCircle } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -20,7 +19,7 @@ export default function AdminLoginPage() {
       const response = await fetch("/api/admin/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ password }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Giriş yapılamadı.");
@@ -40,11 +39,10 @@ export default function AdminLoginPage() {
         <span className="brand-copy"><strong>SERDAR ASAN</strong><small>YÖNETİM PANELİ</small></span>
       </Link>
       <form className="admin-login-card" onSubmit={submit}>
-        <p className="eyebrow dark-eyebrow">GÜVENLİ PERSONEL ERİŞİMİ</p>
-        <h1>Tekrar <em>hoş geldin.</em></h1>
-        <p className="admin-login-help">Salon paneline devam etmek için giriş yap.</p>
-        <label><span>E-POSTA</span><input type="email" autoComplete="username" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-        <label><span>ŞİFRE</span><input type="password" autoComplete="current-password" required maxLength={200} value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+        <p className="eyebrow dark-eyebrow">GÜVENLI YÖNETİM ERİŞİMİ</p>
+        <h1>Kontrol <em>merkezi.</em></h1>
+        <p className="admin-login-help">Devam etmek için yönetici şifrenizi girin.</p>
+        <label><span>ŞİFRE</span><input type="password" autoComplete="current-password" required minLength={12} maxLength={200} value={password} onChange={(event) => setPassword(event.target.value)} /></label>
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="button" type="submit" disabled={submitting}>
           {submitting ? <><LoaderCircle className="spin" size={16} /> Kontrol ediliyor</> : <>Giriş yap <ArrowRight size={16} /></>}
