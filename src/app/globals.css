@@ -1129,6 +1129,41 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     #171915;
 }
 .gallery-grid { gap: 10px; }
+.gallery-marquee {
+  width: 100%;
+  overflow: hidden;
+  padding: 0 0 8px;
+  mask-image: linear-gradient(90deg, transparent 0, #000 3%, #000 97%, transparent 100%);
+}
+.gallery-track {
+  width: max-content;
+  display: flex;
+  gap: 10px;
+  animation: gallery-marquee 38s linear infinite;
+  will-change: transform;
+}
+.gallery-marquee:hover .gallery-track {
+  animation-play-state: paused;
+}
+.gallery-marquee-item {
+  width: clamp(280px, 24vw, 390px);
+  min-height: 310px;
+  flex: 0 0 auto;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  border: 1px solid rgba(232,229,216,.08);
+  filter: saturate(.82) brightness(.84);
+  transition: filter 400ms ease, transform 400ms ease;
+}
+.gallery-marquee-item:hover {
+  filter: saturate(1) brightness(.98);
+  transform: translateY(-3px);
+}
+@keyframes gallery-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-50% - 5px)); }
+}
 .gallery-photo {
   min-height: 310px;
   border: 1px solid rgba(232,229,216,.08);
