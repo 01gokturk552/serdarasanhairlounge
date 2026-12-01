@@ -91,6 +91,24 @@ button { color: inherit; }
 }
 .main-nav a:hover, .site-footer > a:hover { color: var(--gold); }
 .customer-account-link { margin-right: 18px; color: var(--muted); font-size: 10px; white-space: nowrap; }
+.admin-site-link {
+  min-height: 38px;
+  margin-right: 12px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(224,198,143,.28);
+  color: var(--gold-light);
+  font-size: 9px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+.admin-site-link:hover {
+  border-color: var(--gold);
+  background: rgba(197,164,109,.08);
+}
 .customer-account-link:hover { color: #8a714d; }
 .button, .outline-button {
   min-height: 49px;
@@ -638,7 +656,13 @@ h1 em, h2 em { color: var(--gold-light); font-weight: 400; }
   .brand-copy small { font-size: 7px; }
   .main-nav { display: none; }
   .customer-account-link { margin-left: auto; margin-right: 10px; font-size: 8px; }
-  .button-small { min-height: 37px; padding-inline: 12px; gap: 7px; font-size: 8px; }
+  .customer-account-link { display: none; }
+  .admin-site-link {
+    min-height: 38px;
+    margin: 0 8px 0 auto;
+    padding-inline: 10px;
+    font-size: 8px;
+  }
   .hero { min-height: 610px; height: calc(92svh - 72px); }
   .hero-video { object-position: 58% center; }
   .hero-shade { background: linear-gradient(90deg, rgba(17,16,14,.82), rgba(17,16,14,.33)), linear-gradient(0deg, rgba(12,12,11,.48), transparent 55%); }

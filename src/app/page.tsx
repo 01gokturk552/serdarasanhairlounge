@@ -144,6 +144,7 @@ export default async function Home() {
           <a href="#iletisim">İletişim</a>
         </nav>
         <a className="customer-account-link" href="/appointments">Randevularım</a>
+        <a className="admin-site-link" href="/admin/login">Yönetim</a>
         <BookingDialog services={services} employees={employees} compact />
       </header>
 
