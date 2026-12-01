@@ -64,3 +64,11 @@ export function getWhatsAppTemplate(name: string) {
   }
   return template;
 }
+
+export function getNotificationTemplateName(notificationType: string | null) {
+  if (notificationType?.startsWith("waitlist_offer:")) return process.env.WHATSAPP_WAITLIST_TEMPLATE_NAME;
+  if (notificationType === "appointment_reminder") return process.env.WHATSAPP_REMINDER_TEMPLATE_NAME;
+  if (notificationType === "staff_booking") return process.env.WHATSAPP_STAFF_BOOKING_TEMPLATE_NAME;
+  if (notificationType?.startsWith("appointment_")) return process.env.WHATSAPP_UPDATE_TEMPLATE_NAME;
+  return process.env.WHATSAPP_CONFIRMATION_TEMPLATE_NAME;
+}

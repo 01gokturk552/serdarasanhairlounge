@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { getPool } from "@/lib/db";
+import { getNotificationTemplateName } from "@/lib/whatsapp";
 
 const campaignSchema = z.object({
   title: z.string().trim().min(2).max(120),
@@ -252,13 +253,7 @@ export async function PATCH(request: Request) {
       );
       if (!notification.rowCount) return NextResponse.json({ error: "Başarısız bildirim bulunamadı." }, { status: 404 });
       const notificationType = notification.rows[0].notification_type ?? "booking_confirmation";
-      const configuredTemplate = notificationType.startsWith("waitlist_offer:")
-        ? process.env.WHATSAPP_WAITLIST_TEMPLATE_NAME
-        : notificationType === "appointment_reminder"
-          ? process.env.WHATSAPP_REMINDER_TEMPLATE_NAME
-          : notificationType.startsWith("appointment_")
-            ? process.env.WHATSAPP_UPDATE_TEMPLATE_NAME
-            : process.env.WHATSAPP_CONFIRMATION_TEMPLATE_NAME;
+      const configuredTemplate = getNotificationTemplateName(notificationType);
       if (
         !process.env.WHATSAPP_ACCESS_TOKEN ||
         !process.env.WHATSAPP_PHONE_NUMBER_ID ||

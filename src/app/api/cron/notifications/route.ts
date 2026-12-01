@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getPool } from "@/lib/db";
-import { sendWhatsAppTemplate } from "@/lib/whatsapp";
+import { getNotificationTemplateName, sendWhatsAppTemplate } from "@/lib/whatsapp";
 
 function isAuthorized(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -29,25 +29,35 @@ export async function POST(request: Request) {
     await client.query(
       `INSERT INTO notifications (
          appointment_id, channel, status, message, recipient_phone, template_name,
-         template_parameters, notification_type
+         template_parameters, notification_type, scheduled_at
        )
        SELECT appointments.id, 'whatsapp', 'queued',
               'Randevu hatırlatması: ' || appointments.booking_number,
               customers.phone, $1,
               jsonb_build_array(customers.first_name, services.name,
                 to_char(appointments.starts_at AT TIME ZONE settings.timezone, 'DD.MM.YYYY HH24:MI')),
-              'appointment_reminder'
+              'appointment_reminder', appointments.starts_at - interval '15 minutes'
        FROM appointments
        JOIN customers ON customers.id = appointments.customer_id
        JOIN services ON services.id = appointments.service_id
        CROSS JOIN business_settings settings
-       WHERE settings.id = 1 AND appointments.status = 'confirmed'
+       WHERE settings.id = 1 AND appointments.status IN ('pending', 'confirmed')
          AND appointments.whatsapp_consent_at IS NOT NULL
          AND appointments.starts_at > now()
-         AND appointments.starts_at <= now() + interval '24 hours'
+         AND appointments.starts_at <= now() + interval '15 minutes'
        ON CONFLICT (appointment_id, notification_type)
          WHERE appointment_id IS NOT NULL AND notification_type IS NOT NULL DO NOTHING`,
       [process.env.WHATSAPP_REMINDER_TEMPLATE_NAME ?? null],
+    );
+    await client.query(
+      `UPDATE notifications AS notification
+       SET status = 'skipped', last_error = 'Appointment was cancelled or rejected before delivery.',
+           updated_at = now()
+       FROM appointments
+       WHERE notification.appointment_id = appointments.id
+         AND notification.status = 'queued'
+         AND notification.notification_type IN ('staff_booking', 'appointment_reminder')
+         AND appointments.status IN ('cancelled', 'rejected')`,
     );
     await client.query(
       `UPDATE waiting_list SET status = 'expired'
@@ -74,13 +84,7 @@ export async function POST(request: Request) {
     for (const notification of queued.rows) {
       try {
         const notificationType = notification.notification_type ?? "booking_confirmation";
-        const configuredTemplate = notificationType.startsWith("waitlist_offer:")
-          ? process.env.WHATSAPP_WAITLIST_TEMPLATE_NAME
-          : notificationType === "appointment_reminder"
-            ? process.env.WHATSAPP_REMINDER_TEMPLATE_NAME
-            : notificationType.startsWith("appointment_")
-              ? process.env.WHATSAPP_UPDATE_TEMPLATE_NAME
-              : process.env.WHATSAPP_CONFIRMATION_TEMPLATE_NAME;
+        const configuredTemplate = getNotificationTemplateName(notificationType);
         const templateName = configuredTemplate ?? notification.template_name;
         if (!notification.recipient_phone || !templateName) {
           throw new Error("WhatsApp recipient or approved template is not configured.");
@@ -101,15 +105,8 @@ export async function POST(request: Request) {
         );
         sent += 1;
       } catch (error) {
-        const missingTemplate = !notification.template_name && !(
-          (notification.notification_type ?? "booking_confirmation").startsWith("waitlist_offer:")
-            ? process.env.WHATSAPP_WAITLIST_TEMPLATE_NAME
-            : notification.notification_type === "appointment_reminder"
-              ? process.env.WHATSAPP_REMINDER_TEMPLATE_NAME
-                : notification.notification_type?.startsWith("appointment_")
-                ? process.env.WHATSAPP_UPDATE_TEMPLATE_NAME
-                : process.env.WHATSAPP_CONFIRMATION_TEMPLATE_NAME
-        );
+        const missingTemplate = !notification.template_name
+          && !getNotificationTemplateName(notification.notification_type);
         await client.query(
           `UPDATE notifications
            SET attempts = CASE WHEN $2 THEN 5 ELSE attempts + 1 END,

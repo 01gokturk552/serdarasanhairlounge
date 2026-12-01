@@ -38,11 +38,13 @@ Prices are integer kuruş. Appointment times use `timestamptz`; schedule calcula
 
 ## WhatsApp Cloud API
 
-Set these server-only values in `.env.local`: `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION` (format `v##.#`, using a currently supported version from Meta), plus approved template names for `WHATSAPP_OTP_TEMPLATE_NAME`, `WHATSAPP_CONFIRMATION_TEMPLATE_NAME`, `WHATSAPP_REMINDER_TEMPLATE_NAME`, `WHATSAPP_WAITLIST_TEMPLATE_NAME`, and `WHATSAPP_UPDATE_TEMPLATE_NAME`. Use approved Turkish templates whose body parameters match the order used by the app. Never put tokens in `NEXT_PUBLIC_*` variables or source control.
+Set these server-only values in `.env.local`: `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION` (format `v##.#`, using a currently supported version from Meta), plus approved template names for `WHATSAPP_OTP_TEMPLATE_NAME`, `WHATSAPP_CONFIRMATION_TEMPLATE_NAME`, `WHATSAPP_STAFF_BOOKING_TEMPLATE_NAME`, `WHATSAPP_REMINDER_TEMPLATE_NAME`, `WHATSAPP_WAITLIST_TEMPLATE_NAME`, and `WHATSAPP_UPDATE_TEMPLATE_NAME`. The staff booking template body parameters are, in order: customer name, customer phone, service, appointment start, appointment end, price, booking number, and customer note. Use approved Turkish templates whose body parameters match the order used by the app. Never put tokens in `NEXT_PUBLIC_*` variables or source control.
 
 The customer must request an OTP or explicitly opt in to WhatsApp appointment notifications. Meta template approval, the business phone number, token permissions, and provider limits are external prerequisites; messages are never faked as sent.
 
-The notification worker is `POST /api/cron/notifications`, authorized with `Authorization: Bearer <CRON_SECRET>`. Configure the hosting provider's scheduler to call it every five minutes and store `CRON_SECRET` in that provider's secret settings. The worker queues reminders for the next 24 hours, sends a bounded batch, records provider references/failures, and expires old waitlist offers.
+Add each employee's WhatsApp number under **Admin → İşletme yönetimi → Personel**. Employees without a number cannot be booked online. New bookings queue a WhatsApp message with the appointment details for the assigned employee. The customer reminder is queued for 15 minutes before active appointments and is sent only when the customer opted in.
+
+The notification worker is `POST /api/cron/notifications`, authorized with `Authorization: Bearer <CRON_SECRET>`. Configure the hosting provider's scheduler to call it every minute and store `CRON_SECRET` in that provider's secret settings. The worker sends a bounded batch, records provider references/failures, and expires old waitlist offers. A scheduler and Meta's approved templates are required; HTML/browser code cannot send scheduled messages on its own.
 
 ## Encrypted database backups
 

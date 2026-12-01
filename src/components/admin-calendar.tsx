@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ChevronLeft, ChevronRight, LoaderCircle } from "lucide-react";
 
 type Employee = { id: string; full_name: string };
+type Service = { id: string; name: string; duration_minutes: number; price_cents: number };
 type CalendarAppointment = {
   id: string;
   booking_number: string;
@@ -63,11 +64,13 @@ function displayTime(value: string) {
 export default function AdminCalendar({ user }: { user: { name: string; role: "admin" | "staff" } }) {
   const [date, setDate] = useState(todayInSalon);
   const [employees, setEmployees] = useState<Employee[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
   const [appointments, setAppointments] = useState<CalendarAppointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [movingId, setMovingId] = useState("");
   const [notice, setNotice] = useState("");
+  const [creating, setCreating] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -76,6 +79,7 @@ export default function AdminCalendar({ user }: { user: { name: string; role: "a
       if (!response.ok) throw new Error(result.error ?? "Takvim yüklenemedi.");
       setAppointments(result.appointments);
       setEmployees(result.employees);
+      setServices(result.services ?? []);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Takvim yüklenemedi.");
     } finally {
@@ -92,6 +96,7 @@ export default function AdminCalendar({ user }: { user: { name: string; role: "a
         if (active) {
           setAppointments(result.appointments);
           setEmployees(result.employees);
+          setServices(result.services ?? []);
         }
       })
       .catch((cause: unknown) => {
@@ -121,6 +126,41 @@ export default function AdminCalendar({ user }: { user: { name: string; role: "a
       setError(cause instanceof Error ? cause.message : "Randevu taşınamadı.");
     } finally {
       setMovingId("");
+    }
+  }
+
+  async function createAppointment(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const time = String(formData.get("time"));
+    if (!time) return;
+    setCreating(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/calendar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          employeeId: String(formData.get("employeeId")),
+          serviceId: String(formData.get("serviceId")),
+          startsAt: zonedTimeToIso(date, Number(time.slice(0, 2)), Number(time.slice(3, 5))),
+          firstName: String(formData.get("firstName")),
+          lastName: String(formData.get("lastName")),
+          phone: String(formData.get("phone")),
+          note: String(formData.get("note") ?? ""),
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Randevu oluşturulamadı.");
+      form.reset();
+      setNotice("Yeni randevu takvime eklendi.");
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Randevu oluşturulamadı.");
+    } finally {
+      setCreating(false);
     }
   }
 
@@ -157,6 +197,18 @@ export default function AdminCalendar({ user }: { user: { name: string; role: "a
       {error && <p className="management-message message-error" role="alert">{error}</p>}
       {notice && <p className="management-message message-success" role="status">{notice}</p>}
       {loading && <p className="management-message"><LoaderCircle className="spin" size={15} /> Yükleniyor…</p>}
+      {!loading && (
+        <form className="calendar-create-form" onSubmit={createAppointment}>
+          <label><span>PERSONEL</span><select name="employeeId" required defaultValue={employees[0]?.id ?? ""}>{employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.full_name}</option>)}</select></label>
+          <label><span>HİZMET</span><select name="serviceId" required defaultValue={services[0]?.id ?? ""}>{services.map((service) => <option key={service.id} value={service.id}>{service.name} · {service.duration_minutes} dk</option>)}</select></label>
+          <label><span>SAAT</span><input name="time" type="time" step="900" required defaultValue="09:00" /></label>
+          <label><span>AD</span><input name="firstName" required minLength={2} maxLength={80} /></label>
+          <label><span>SOYAD</span><input name="lastName" required minLength={2} maxLength={80} /></label>
+          <label><span>TELEFON</span><input name="phone" type="tel" required minLength={10} maxLength={24} /></label>
+          <label className="calendar-create-note"><span>NOT</span><input name="note" maxLength={500} /></label>
+          <button className="back-button" type="submit" disabled={creating || !employees.length || !services.length}>{creating ? "Ekleniyor…" : "Randevu ekle"}</button>
+        </form>
+      )}
       {!loading && employees.length === 0 && <p className="management-message">Bu gün için aktif personel bulunamadı.</p>}
       {!loading && employees.length > 0 && (
         <div className="calendar-scroll">

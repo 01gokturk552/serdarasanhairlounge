@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { getPool } from "@/lib/db";
+import { normalizePhone } from "@/lib/phone";
 
 const scheduleSchema = z.object({
   weekday: z.number().int().min(0).max(6),
@@ -18,6 +19,7 @@ const scheduleSchema = z.object({
 
 const employeeSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
+  phone: z.string().trim().min(10).max(24),
   specialties: z.array(z.string().trim().min(1).max(60)).max(12),
   photoUrl: z.string().url().max(2048).nullable().optional(),
   email: z.string().email().max(254),
@@ -33,7 +35,7 @@ export async function GET() {
   try {
     const result = await getPool().query(
       `SELECT employees.id, employees.full_name, employees.specialties, employees.photo_url, employees.is_active,
-              users.email,
+              employees.whatsapp_phone AS phone, users.email,
               coalesce(json_agg(json_build_object(
                 'weekday', employee_schedules.weekday,
                 'startTime', to_char(employee_schedules.start_time, 'HH24:MI'),
@@ -62,12 +64,15 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Personel bilgilerini kontrol edin." }, { status: 400 });
 
   const input = parsed.data;
+  const phone = normalizePhone(input.phone);
+  if (!phone) return NextResponse.json({ error: "Geçerli bir WhatsApp numarası girin." }, { status: 400 });
   const client = await getPool().connect();
   try {
     await client.query("BEGIN");
     const employee = await client.query(
-      "INSERT INTO employees (full_name, specialties, photo_url) VALUES ($1, $2, $3) RETURNING id, full_name",
-      [input.fullName, input.specialties, input.photoUrl ?? null],
+      `INSERT INTO employees (full_name, specialties, photo_url, whatsapp_phone)
+       VALUES ($1, $2, $3, $4) RETURNING id, full_name, whatsapp_phone AS phone`,
+      [input.fullName, input.specialties, input.photoUrl ?? null, phone],
     );
     const passwordHash = await bcrypt.hash(input.password, 12);
     await client.query(
@@ -105,20 +110,36 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   const user = await getCurrentUser();
   if (!user || user.role !== "admin") return NextResponse.json({ error: "Yönetici erişimi gerekiyor." }, { status: 403 });
-  const parsed = z.object({ employeeId: z.string().uuid(), isActive: z.boolean() }).safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Personel bilgisi geçersiz." }, { status: 400 });
+  const body: unknown = await request.json().catch(() => null);
+  const statusChange = z.object({ employeeId: z.string().uuid(), isActive: z.boolean() }).safeParse(body);
+  const phoneChange = z.object({ employeeId: z.string().uuid(), phone: z.string().trim().max(24) }).safeParse(body);
   try {
     const pool = getPool();
+    if (statusChange.success) {
+      const result = await pool.query(
+        "UPDATE employees SET is_active = $2, updated_at = now() WHERE id = $1 RETURNING id",
+        [statusChange.data.employeeId, statusChange.data.isActive],
+      );
+      if (!result.rowCount) return NextResponse.json({ error: "Personel bulunamadı." }, { status: 404 });
+      await pool.query(
+        "UPDATE users SET is_active = $2, updated_at = now() WHERE employee_id = $1",
+        [statusChange.data.employeeId, statusChange.data.isActive],
+      );
+      return NextResponse.json({ success: true });
+    }
+    if (!phoneChange.success) return NextResponse.json({ error: "Personel bilgisi geçersiz." }, { status: 400 });
+
+    const phone = phoneChange.data.phone ? normalizePhone(phoneChange.data.phone) : null;
+    if (phoneChange.data.phone && !phone) {
+      return NextResponse.json({ error: "Geçerli bir WhatsApp numarası girin." }, { status: 400 });
+    }
     const result = await pool.query(
-      "UPDATE employees SET is_active = $2, updated_at = now() WHERE id = $1 RETURNING id",
-      [parsed.data.employeeId, parsed.data.isActive],
+      `UPDATE employees SET whatsapp_phone = $2, updated_at = now()
+       WHERE id = $1 RETURNING id, whatsapp_phone AS phone`,
+      [phoneChange.data.employeeId, phone],
     );
     if (!result.rowCount) return NextResponse.json({ error: "Personel bulunamadı." }, { status: 404 });
-    await pool.query(
-      "UPDATE users SET is_active = $2, updated_at = now() WHERE employee_id = $1",
-      [parsed.data.employeeId, parsed.data.isActive],
-    );
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ employee: result.rows[0] });
   } catch (error) {
     console.error("Could not update employee access.", error);
     return NextResponse.json({ error: "Personel güncellenemedi." }, { status: 500 });

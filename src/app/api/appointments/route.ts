@@ -67,7 +67,10 @@ export async function POST(request: Request) {
          FROM booking
          CROSS JOIN business_settings settings
          JOIN services service ON service.id = booking.service_id AND service.is_active = true
-         JOIN employees employee ON employee.id = booking.employee_id AND employee.is_active = true
+         JOIN employees employee
+           ON employee.id = booking.employee_id
+           AND employee.is_active = true
+           AND employee.whatsapp_phone IS NOT NULL
          WHERE settings.id = 1
        )
        SELECT
@@ -76,6 +79,7 @@ export async function POST(request: Request) {
          service.price_cents,
          service.name AS service_name,
          employee.full_name AS employee_name,
+         employee.whatsapp_phone AS employee_phone,
          local_time.local_date,
          local_time.local_start,
          local_time.timezone
@@ -231,6 +235,43 @@ export async function POST(request: Request) {
         ],
       );
     }
+
+    const appointmentStart = new Intl.DateTimeFormat("tr-TR", {
+      dateStyle: "long",
+      timeStyle: "short",
+      timeZone: validation.rows[0].timezone,
+    }).format(new Date(appointment.rows[0].starts_at));
+    const appointmentEnd = new Intl.DateTimeFormat("tr-TR", {
+      timeStyle: "short",
+      timeZone: validation.rows[0].timezone,
+    }).format(new Date(appointment.rows[0].ends_at));
+    const price = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" })
+      .format(Number(validation.rows[0].price_cents) / 100);
+    await client.query(
+      `INSERT INTO notifications (
+         appointment_id, channel, status, message, recipient_phone, template_name,
+         template_parameters, notification_type
+       )
+       VALUES ($1, 'whatsapp', 'queued', $2, $3, $4, $5::jsonb, 'staff_booking')
+       ON CONFLICT (appointment_id, notification_type)
+         WHERE appointment_id IS NOT NULL AND notification_type IS NOT NULL DO NOTHING`,
+      [
+        appointment.rows[0].id,
+        `Yeni randevu ${bookingNumber} için personele bildirim bekliyor.`,
+        validation.rows[0].employee_phone,
+        process.env.WHATSAPP_STAFF_BOOKING_TEMPLATE_NAME ?? null,
+        JSON.stringify([
+          `${input.firstName} ${input.lastName}`,
+          phone,
+          validation.rows[0].service_name,
+          appointmentStart,
+          appointmentEnd,
+          price,
+          bookingNumber,
+          input.note || "Not belirtilmedi",
+        ]),
+      ],
+    );
 
     await client.query("COMMIT");
     return NextResponse.json(

@@ -53,6 +53,7 @@ export async function GET(request: Request) {
          CROSS JOIN settings
          CROSS JOIN selected_service
          WHERE e.is_active = true
+           AND e.whatsapp_phone IS NOT NULL
            AND es.weekday = EXTRACT(DOW FROM $2::date)::smallint
            AND bh.is_closed = false
            AND $2::date >= (now() AT TIME ZONE settings.timezone)::date

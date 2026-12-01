@@ -21,6 +21,7 @@ export type ManagedEmployee = {
   specialties: string[];
   photo_url: string | null;
   is_active: boolean;
+  phone: string | null;
   email: string | null;
 };
 
@@ -150,6 +151,7 @@ export default function ManagementConsole({ services: initialServices, employees
     try {
       const data = await sendJson("/api/admin/team", "POST", {
         fullName: String(formData.get("fullName")),
+        phone: String(formData.get("phone")),
         specialties: String(formData.get("specialties")).split(",").map((item) => item.trim()).filter(Boolean),
         photoUrl: String(formData.get("photoUrl") ?? "").trim() || null,
         email: String(formData.get("email")),
@@ -167,6 +169,7 @@ export default function ManagementConsole({ services: initialServices, employees
         specialties: String(formData.get("specialties")).split(",").map((item) => item.trim()).filter(Boolean),
         photo_url: String(formData.get("photoUrl") ?? "").trim() || null,
         is_active: true,
+        phone: data.employee.phone,
         email: String(formData.get("email")),
       }].sort((a, b) => a.full_name.localeCompare(b.full_name, "tr")));
       form.reset();
@@ -188,6 +191,29 @@ export default function ManagementConsole({ services: initialServices, employees
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Personel durumu değiştirilemedi.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function saveEmployeePhone(event: FormEvent<HTMLFormElement>, employee: ManagedEmployee) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const data = await sendJson("/api/admin/team", "PATCH", {
+        employeeId: employee.id,
+        phone: String(formData.get("phone") ?? ""),
+      });
+      setEmployees((current) => current.map((item) => item.id === employee.id
+        ? { ...item, phone: data.employee.phone }
+        : item));
+      setNotice(`${employee.full_name} WhatsApp numarası kaydedildi.`);
+      router.refresh();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "WhatsApp numarası kaydedilemedi.");
     } finally {
       setSaving(false);
     }
@@ -321,6 +347,7 @@ export default function ManagementConsole({ services: initialServices, employees
           <form className="management-form" onSubmit={addEmployee}>
             <h2><UserPlus size={18} /> Personel ve giriş hesabı ekle</h2>
             <label><span>AD SOYAD</span><input name="fullName" required minLength={2} maxLength={120} /></label>
+            <label><span>WHATSAPP NUMARASI</span><input name="phone" type="tel" required minLength={10} maxLength={24} placeholder="+90 5XX XXX XX XX" /></label>
             <label><span>UZMANLIK ALANLARI <small>(VİRGÜLLE AYIR)</small></span><input name="specialties" placeholder="Saç kesimi, sakal tasarımı" /></label>
             <label><span>FOTOĞRAF URL <small>(İSTEĞE BAĞLI)</small></span><input name="photoUrl" type="url" maxLength={2048} /></label>
             <label><span>GİRİŞ E-POSTASI</span><input name="email" type="email" autoComplete="off" required maxLength={254} /></label>
@@ -342,8 +369,18 @@ export default function ManagementConsole({ services: initialServices, employees
             <h2>Personel listesi <span>{employees.length}</span></h2>
             {employees.length ? employees.map((employee) => (
               <article className={`management-list-item ${!employee.is_active ? "inactive-item" : ""}`} key={employee.id}>
-                <div><h3>{employee.full_name}</h3><p>{employee.specialties.join(" · ") || "Uzmanlık eklenmedi"} · {employee.email ?? "Giriş hesabı yok"}</p></div>
-                <button className="management-toggle" type="button" disabled={saving} onClick={() => toggleEmployee(employee)}>{employee.is_active ? "Erişimi kapat" : "Erişimi aç"}</button>
+                <div>
+                  <h3>{employee.full_name}</h3>
+                  <p>{employee.specialties.join(" · ") || "Uzmanlık eklenmedi"} · {employee.email ?? "Giriş hesabı yok"}</p>
+                  {!employee.phone && <p><span>Randevu bildirimi için WhatsApp numarası gerekli.</span></p>}
+                </div>
+                <div className="employee-management-actions">
+                  <form className="employee-phone-form" key={`${employee.id}-${employee.phone ?? ""}`} onSubmit={(event) => void saveEmployeePhone(event, employee)}>
+                    <input aria-label={`${employee.full_name} WhatsApp numarası`} name="phone" type="tel" defaultValue={employee.phone ?? ""} placeholder="WhatsApp numarası" maxLength={24} />
+                    <button type="submit" disabled={saving}>Numarayı kaydet</button>
+                  </form>
+                  <button className="management-toggle" type="button" disabled={saving} onClick={() => toggleEmployee(employee)}>{employee.is_active ? "Erişimi kapat" : "Erişimi aç"}</button>
+                </div>
               </article>
             )) : <p className="management-empty">Henüz personel eklenmedi.</p>}
           </div>

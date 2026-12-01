@@ -25,7 +25,7 @@ export default async function ManagementPage() {
     ),
     pool.query<ManagedEmployee>(
       `SELECT employees.id, employees.full_name, employees.specialties, employees.photo_url,
-              employees.is_active, users.email
+              employees.is_active, employees.whatsapp_phone AS phone, users.email
        FROM employees LEFT JOIN users ON users.employee_id = employees.id
        ORDER BY employees.full_name`,
     ),
