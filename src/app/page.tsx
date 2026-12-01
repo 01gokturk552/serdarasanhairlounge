@@ -4,6 +4,7 @@ import BookingDialog, { type BookingEmployee, type BookingService } from "@/comp
 import HeroCarousel from "@/components/hero-carousel";
 import GalleryCarousel from "@/components/gallery-carousel";
 import { getPool } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
 
 export const instant = false;
 
@@ -121,6 +122,7 @@ function formatPrice(priceCents: number) {
 export default async function Home() {
   await connection();
   const { configured, business, services, employees, hours, reviews, campaigns } = await getHomeData();
+  const currentUser = await getCurrentUser();
   const whatsappLink = business.whatsapp_phone
     ? `https://wa.me/${business.whatsapp_phone.replace(/\D/g, "")}`
     : null;
@@ -144,7 +146,7 @@ export default async function Home() {
           <a href="#iletisim">İletişim</a>
         </nav>
         <a className="customer-account-link" href="/appointments">Randevularım</a>
-        <a className="admin-site-link" href="/admin">Yönetim Paneli</a>
+        {currentUser && <a className="admin-site-link" href="/admin">Yönetim Paneli</a>}
         <BookingDialog services={services} employees={employees} compact />
       </header>
 
@@ -356,7 +358,7 @@ export default async function Home() {
       </section>
 
       <footer className="site-footer">
-        <a className="footer-admin-link" href="/admin">Yönetim paneline giriş</a>
+        {currentUser && <a className="footer-admin-link" href="/admin">Yönetim paneline giriş</a>}
         <a className="brand footer-brand" href="#top">
           <span className="brand-mark brand-logo-image" style={{ backgroundImage: `url("${business.logo_url ?? "/hair-lounge-logo.jpg"}")`, backgroundSize: "cover", backgroundPosition: "center", border: 0 }}>
             {null}
