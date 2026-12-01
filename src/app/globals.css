@@ -12,8 +12,8 @@
   --surface: #1a1c18;
   --surface-raised: #20221d;
   --surface-soft: #252720;
-  --font-display: "Iowan Old Style", "Baskerville Old Face", "Palatino Linotype", Georgia, serif;
-  --font-body: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+  --font-display: var(--font-cormorant, "Iowan Old Style");
+  --font-body: var(--font-manrope, "Segoe UI");
 }
 
 @theme inline {
@@ -551,6 +551,59 @@ h1 em, h2 em { color: var(--gold-light); font-weight: 400; }
   .gallery-photo { min-height: 220px; }
 }
 @media (max-width: 720px) {
+  body { font-size: 15px; }
+  .brand-copy strong { font-size: 10px; }
+  .brand-copy small { font-size: 8px; }
+  .customer-account-link { font-size: 10px; }
+  .button, .outline-button { min-height: 48px; font-size: 11px; }
+  .hero h1 { font-size: clamp(58px, 15vw, 82px); line-height: 0.94; }
+  .hero-description { font-size: 15px; line-height: 1.65; }
+  .hero-content .eyebrow { font-size: 10px; }
+  .intro-copy h2,
+  .section-heading h2,
+  .visit-panel h2,
+  .campaign-inner h2,
+  .craft-content h2,
+  .review-title h2,
+  .gallery-heading h2,
+  .final-cta h2 { font-size: clamp(48px, 13vw, 62px); }
+  .intro-bottom p,
+  .section-aside,
+  .craft-content > p:not(.eyebrow),
+  .final-cta > p:not(.eyebrow),
+  .visit-details p { font-size: 14px; }
+  .service-card h3 { font-size: 27px; }
+  .service-card > p { font-size: 13px; }
+  .team-details h3 { font-size: 23px; }
+  .team-details p { font-size: 11px; }
+  .gallery-grid { grid-template-columns: 1fr 1fr; }
+  .review-card blockquote { font-size: 19px; }
+  .campaign-list h3 { font-size: 18px; }
+  .campaign-list p { font-size: 12px; }
+  .visit-actions .outline-button { min-height: 44px; }
+  .booking-step h2, .booking-success h2 { font-size: 40px; }
+  .booking-fields-row { grid-template-columns: 1fr; }
+  .slot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .option-main strong { font-size: 18px; }
+  .option-main small { white-space: normal; }
+  .booking-summary { grid-template-columns: 1fr; }
+  .booking-fields input, .booking-fields select, .booking-fields textarea { font-size: 16px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .stat-card > strong { font-size: 28px; }
+  .stat-card > small { font-size: 10px; }
+  .admin-section-heading h2 { font-size: 36px; }
+  .appointments-table td strong { font-size: 11px; }
+  .management-header h1,
+  .customer-portal-header h1 { font-size: 48px; }
+  .management-tabs { overflow-x: auto; }
+  .management-tabs button { min-height: 50px; font-size: 11px; white-space: nowrap; }
+  .management-form input, .management-form textarea,
+  .business-fields-grid input, .business-fields-grid textarea,
+  .portal-login-form input, .waitlist-form input, .waitlist-form select,
+  .calendar-create-form input, .calendar-create-form select { font-size: 16px; }
+  .calendar-create-form { grid-template-columns: 1fr; }
+  .calendar-create-form .calendar-create-note { grid-column: auto; }
+  .calendar-create-form > button { width: 100%; }
   html { scroll-padding-top: 70px; }
   .site-header { height: 69px; padding-inline: 5%; }
   .brand { gap: 9px; }
@@ -935,3 +988,156 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .experience-values strong { font-size: 10px; font-weight: 550; }
 .experience-values small { margin-top: 4px; color: var(--muted); font-size: 9px; }
 .portal-reschedule .portal-slot-list:empty { display: none; }
+
+/* Premium typography and density */
+body { font-size: 16px; }
+
+.brand-copy strong { font-size: 12px; letter-spacing: 0.14em; }
+.brand-copy small { font-size: 9px; }
+.main-nav a, .customer-account-link { font-size: 12px; }
+.button, .outline-button {
+  min-height: 52px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.button-small { min-height: 43px; font-size: 11px; }
+.eyebrow { font-size: 11px; }
+.text-link { font-size: 12px; }
+
+.hero-content { max-width: 780px; }
+.hero h1 {
+  font-size: clamp(72px, 7.8vw, 118px);
+  line-height: 0.91;
+  letter-spacing: -0.045em;
+  text-shadow: 0 10px 44px rgba(0, 0, 0, 0.24);
+}
+.hero-description { max-width: 470px; font-size: 16px; line-height: 1.75; }
+.hero-content .eyebrow { font-size: 12px; }
+.hero-index, .hero-note, .hero-scroll { font-size: 10px; }
+
+.intro-copy h2,
+.section-heading h2,
+.review-title h2,
+.visit-panel h2,
+.campaign-inner h2,
+.craft-content h2,
+.final-cta h2,
+.gallery-heading h2 {
+  font-size: clamp(58px, 5.6vw, 82px);
+  line-height: 0.98;
+}
+.intro-bottom p,
+.section-aside,
+.craft-content > p:not(.eyebrow),
+.final-cta > p:not(.eyebrow),
+.campaign-list p,
+.visit-details p {
+  font-size: 15px;
+  line-height: 1.75;
+}
+.intro-kicker,
+.intro-caption,
+.section-heading .eyebrow,
+.gallery-heading .eyebrow,
+.craft-content .eyebrow,
+.visit-panel .eyebrow,
+.review-title .eyebrow { font-size: 11px; }
+.experience-values strong { font-size: 14px; }
+.experience-values small { font-size: 12px; }
+
+.service-card { min-height: 330px; padding: 34px 32px 28px; }
+.service-card h3 { font-size: 30px; }
+.service-card > p { min-height: 54px; font-size: 14px; line-height: 1.65; }
+.service-meta span { font-size: 12px; }
+.service-meta strong { font-size: 21px; }
+.service-index { font-size: 15px; }
+.service-book { font-size: 11px; }
+
+.team-details h3 { font-size: 25px; }
+.team-details p { font-size: 12px; }
+.team-details .text-link { font-size: 11px; }
+.gallery-heading h2 { font-size: 58px; }
+.review-card blockquote { font-size: 21px; }
+.review-card > p { font-size: 10px; }
+.review-rating span { font-size: 9px; }
+.campaign-list h3 { font-size: 21px; }
+.campaign-list article > span { font-size: 28px; }
+.campaign-list .text-link { font-size: 11px; }
+
+.visit-details p { font-size: 14px; }
+.outline-button { min-height: 42px; font-size: 10px; }
+.site-footer > span, .site-footer > a:not(.brand):not(.back-top) { font-size: 10px; }
+
+.booking-modal { width: min(700px, 100%); }
+.booking-step h2, .booking-success h2 { font-size: 46px; }
+.booking-step .eyebrow, .booking-progress span { font-size: 10px; }
+.step-help { font-size: 13px; }
+.option-main strong { font-size: 20px; }
+.option-main small { font-size: 11px; }
+.booking-option > strong { font-size: 18px; }
+.booking-fields label > span,
+.slot-heading,
+.booking-summary span,
+.booking-reference span,
+.consent-label { font-size: 10px; }
+.booking-fields input, .booking-fields select, .booking-fields textarea { min-height: 48px; font-size: 14px; }
+.slot-button { min-height: 46px; font-size: 12px; }
+.slot-button small { font-size: 9px; }
+.slots-message, .booking-success > p:not(.eyebrow), .booking-empty { font-size: 13px; }
+.booking-summary strong { font-size: 17px; }
+.booking-footer-actions .button, .back-button { min-height: 46px; font-size: 11px; }
+.booking-reference strong { font-size: 24px; }
+
+.admin-breadcrumb, .sidebar-label, .stat-card > span,
+.appointments-table th, .admin-section-heading .eyebrow,
+.management-form label > span, .business-fields-grid label > span,
+.calendar-create-form label > span, .hours-label { font-size: 10px; }
+.admin-nav { font-size: 13px; }
+.admin-topbar h1 { font-size: 34px; }
+.admin-section-heading h2 { font-size: 42px; }
+.stat-card > strong { font-size: 34px; }
+.stat-card > small { font-size: 11px; }
+.stat-card { min-height: 150px; }
+.site-preview-link, .today-label, .appointment-count, .admin-footer-note { font-size: 11px; }
+.appointments-table th { font-size: 9px; }
+.appointments-table td { font-size: 12px; }
+.appointments-table td strong { font-size: 12px; }
+.appointments-table td small { font-size: 10px; }
+.status-pill { font-size: 9px; }
+.appointment-actions button, .appointment-actions select { min-height: 34px; font-size: 10px; }
+
+.management-header h1 { font-size: clamp(52px, 5vw, 70px); }
+.management-intro { font-size: 14px; }
+.management-tabs button { font-size: 12px; }
+.management-message { font-size: 12px; }
+.management-form h2, .management-list h2, .hours-management h2 { font-size: 27px; }
+.management-form input, .management-form textarea,
+.business-fields-grid input, .business-fields-grid textarea,
+.portal-login-form input, .waitlist-form input, .waitlist-form select,
+.calendar-create-form input, .calendar-create-form select { min-height: 46px; font-size: 13px; }
+.management-list-item h3 { font-size: 19px; }
+.management-list-item p, .management-list-item small { font-size: 11px; }
+.management-item-actions button, .management-toggle,
+.employee-phone-form input, .employee-phone-form button { min-height: 36px; font-size: 10px; }
+.weekday-choices label span { font-size: 11px; }
+.hours-management-intro p { font-size: 12px; }
+.closed-toggle strong { font-size: 16px; }
+.hours-row input[type="time"] { height: 38px; font-size: 11px; }
+
+.customer-portal-header h1 { font-size: clamp(52px, 5vw, 70px); }
+.customer-appointment-heading h3, .customer-portal-card h2,
+.customer-portal-toolbar h2, .calendar-appointment-list h2 { font-size: 28px; }
+.customer-appointment-heading p:not(.eyebrow) { font-size: 12px; }
+.portal-login-form label > span, .waitlist-form label > span,
+.portal-reschedule > label > span, .portal-review-form label > span { font-size: 10px; }
+.portal-login-form input, .waitlist-form input, .waitlist-form select,
+.portal-review-form select, .portal-review-form textarea,
+.portal-reschedule input { min-height: 46px; font-size: 13px; }
+.waitlist-card > p { font-size: 13px; }
+.calendar-create-form { grid-template-columns: repeat(4, minmax(150px, 1fr)); }
+.calendar-create-form label > span { font-size: 9px; }
+.calendar-column-header { font-size: 10px; }
+.calendar-time-slot { font-size: 9px; }
+.calendar-appointment { font-size: 10px; }
+.calendar-appointment-list article strong { font-size: 12px; }
+.calendar-appointment-list article small { font-size: 10px; }

@@ -56,51 +56,56 @@ async function getHomeData() {
 
   if (!process.env.DATABASE_URL) return empty;
 
-  const pool = getPool();
-  const [business, services, employees, hours, reviews, campaigns] = await Promise.all([
-    pool.query<Business>(
-      `SELECT name, logo_url, phone, address, maps_url, instagram_url, whatsapp_phone
-       FROM business_settings WHERE id = 1`,
-    ),
-    pool.query<BookingService>(
-      `SELECT id, name, description, price_cents, duration_minutes
-       FROM services WHERE is_active = true ORDER BY name`,
-    ),
-    pool.query<BookingEmployee>(
-      `SELECT id, full_name, specialties, photo_url
-       FROM employees WHERE is_active = true ORDER BY full_name`,
-    ),
-    pool.query<BusinessHour>(
-      `SELECT weekday, is_closed, open_time::text, close_time::text
-       FROM business_hours ORDER BY weekday`,
-    ),
-    pool.query<Review>(
-      `SELECT customers.first_name || ' ' || left(customers.last_name, 1) || '.' AS customer_name,
-              reviews.rating, reviews.comment
-       FROM reviews
-       JOIN customers ON customers.id = reviews.customer_id
-       WHERE reviews.is_published = true
-       ORDER BY reviews.created_at DESC
-       LIMIT 3`,
-    ),
-    pool.query<Campaign>(
-      `SELECT id, title, description, discount_percent
-       FROM campaigns
-       WHERE is_active = true AND starts_at <= now() AND ends_at > now()
-       ORDER BY starts_at
-       LIMIT 2`,
-    ),
-  ]);
+  try {
+    const pool = getPool();
+    const [business, services, employees, hours, reviews, campaigns] = await Promise.all([
+      pool.query<Business>(
+        `SELECT name, logo_url, phone, address, maps_url, instagram_url, whatsapp_phone
+         FROM business_settings WHERE id = 1`,
+      ),
+      pool.query<BookingService>(
+        `SELECT id, name, description, price_cents, duration_minutes
+         FROM services WHERE is_active = true ORDER BY name`,
+      ),
+      pool.query<BookingEmployee>(
+        `SELECT id, full_name, specialties, photo_url
+         FROM employees WHERE is_active = true ORDER BY full_name`,
+      ),
+      pool.query<BusinessHour>(
+        `SELECT weekday, is_closed, open_time::text, close_time::text
+         FROM business_hours ORDER BY weekday`,
+      ),
+      pool.query<Review>(
+        `SELECT customers.first_name || ' ' || left(customers.last_name, 1) || '.' AS customer_name,
+                reviews.rating, reviews.comment
+         FROM reviews
+         JOIN customers ON customers.id = reviews.customer_id
+         WHERE reviews.is_published = true
+         ORDER BY reviews.created_at DESC
+         LIMIT 3`,
+      ),
+      pool.query<Campaign>(
+        `SELECT id, title, description, discount_percent
+         FROM campaigns
+         WHERE is_active = true AND starts_at <= now() AND ends_at > now()
+         ORDER BY starts_at
+         LIMIT 2`,
+      ),
+    ]);
 
-  return {
-    configured: true,
-    business: business.rows[0] ?? empty.business,
-    services: services.rows,
-    employees: employees.rows,
-    hours: hours.rows,
-    reviews: reviews.rows,
-    campaigns: campaigns.rows,
-  };
+    return {
+      configured: true,
+      business: business.rows[0] ?? empty.business,
+      services: services.rows,
+      employees: employees.rows,
+      hours: hours.rows,
+      reviews: reviews.rows,
+      campaigns: campaigns.rows,
+    };
+  } catch (error) {
+    console.error("Could not load public home data.", error);
+    return empty;
+  }
 }
 
 function formatPrice(priceCents: number) {
