@@ -129,7 +129,7 @@ export default function AdminDashboard({ user, stats, appointments: initialAppoi
     <main className="admin-shell">
       <aside className="admin-sidebar">
         <Link className="brand admin-brand" href="/">
-          <span className="brand-mark"><Scissors size={18} /></span>
+          <span className="brand-mark brand-logo-image" style={{ backgroundImage: 'url("/hair-lounge-logo.jpg")', backgroundSize: "cover", backgroundPosition: "center", border: 0 }} />
           <span className="brand-copy"><strong>SERDAR ASAN</strong><small>HAIR LOUNGE</small></span>
         </Link>
         <div className="sidebar-label">ÇALIŞMA ALANI</div>

@@ -129,8 +129,8 @@ export default async function Home() {
     <main>
       <header className="site-header">
         <a className="brand" href="#top" aria-label={`${business.name} ana sayfa`}>
-          <span className="brand-mark" style={business.logo_url ? { backgroundImage: `url("${business.logo_url}")`, backgroundSize: "cover", border: 0 } : undefined}>
-            {business.logo_url ? null : <Scissors size={19} strokeWidth={1.5} />}
+          <span className="brand-mark brand-logo-image" style={{ backgroundImage: `url("${business.logo_url ?? "/hair-lounge-logo.jpg"}")`, backgroundSize: "cover", backgroundPosition: "center", border: 0 }}>
+            {null}
           </span>
           <span className="brand-copy">
             <strong>{business.name}</strong>
@@ -356,8 +356,8 @@ export default async function Home() {
 
       <footer className="site-footer">
         <a className="brand footer-brand" href="#top">
-          <span className="brand-mark" style={business.logo_url ? { backgroundImage: `url("${business.logo_url}")`, backgroundSize: "cover", border: 0 } : undefined}>
-            {business.logo_url ? null : <Scissors size={18} strokeWidth={1.5} />}
+          <span className="brand-mark brand-logo-image" style={{ backgroundImage: `url("${business.logo_url ?? "/hair-lounge-logo.jpg"}")`, backgroundSize: "cover", backgroundPosition: "center", border: 0 }}>
+            {null}
           </span>
           <span className="brand-copy"><strong>{business.name}</strong><small>BERBER · SAÇ & BAKIM</small></span>
         </a>

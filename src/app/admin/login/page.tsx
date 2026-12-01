@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, LoaderCircle, Scissors } from "lucide-react";
+import { ArrowRight, LoaderCircle } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -36,7 +36,7 @@ export default function AdminLoginPage() {
   return (
     <main className="admin-login-page">
       <Link className="brand" href="/">
-        <span className="brand-mark"><Scissors size={18} /></span>
+        <span className="brand-mark brand-logo-image" style={{ backgroundImage: 'url("/hair-lounge-logo.jpg")', backgroundSize: "cover", backgroundPosition: "center", border: 0 }} />
         <span className="brand-copy"><strong>SERDAR ASAN</strong><small>YÖNETİM PANELİ</small></span>
       </Link>
       <form className="admin-login-card" onSubmit={submit}>

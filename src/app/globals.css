@@ -74,6 +74,11 @@ button { color: inherit; }
   transform: rotate(45deg);
 }
 .brand-mark > * { transform: rotate(-45deg); }
+.brand-logo-image {
+  transform: rotate(0);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(224,198,143,.18);
+}
 .brand-copy { display: flex; flex-direction: column; gap: 3px; }
 .brand-copy strong { max-width: 190px; font-size: 11px; line-height: 1.2; letter-spacing: 0.12em; font-weight: 700; }
 .brand-copy small { color: var(--muted); font-size: 8px; letter-spacing: 0.18em; }
@@ -134,41 +139,15 @@ button { color: inherit; }
   background: #25221f;
   color: #fff;
 }
-.hero-carousel, .hero-shade { position: absolute; inset: 0; z-index: -1; }
-.hero-slide {
+.hero-carousel, .hero-video-wrap, .hero-shade { position: absolute; inset: 0; z-index: -1; }
+.hero-video-wrap { overflow: hidden; background: #25221f; }
+.hero-video {
+  width: 100%;
+  height: 100%;
   position: absolute;
   inset: 0;
-  background-position: center 48%;
-  background-size: cover;
-  background-repeat: no-repeat;
-  opacity: 0;
-  transform: scale(1.055);
-  transition: opacity 900ms ease, transform 7s ease;
-}
-.hero-slide.active {
-  opacity: 1;
-  transform: scale(1.015);
-}
-.hero-slide-controls {
-  position: absolute;
-  right: 7.3%;
-  bottom: 105px;
-  z-index: 3;
-  display: flex;
-  gap: 7px;
-}
-.hero-slide-controls button {
-  width: 24px;
-  height: 3px;
-  padding: 0;
-  border: 0;
-  background: rgba(255,255,255,.38);
-  cursor: pointer;
-  transition: width 220ms ease, background 220ms ease;
-}
-.hero-slide-controls button.active {
-  width: 42px;
-  background: var(--gold-light);
+  object-fit: cover;
+  object-position: center 48%;
 }
 .hero-shade {
   background:
@@ -654,14 +633,14 @@ h1 em, h2 em { color: var(--gold-light); font-weight: 400; }
   .site-header { height: 72px; padding-inline: 4.5%; }
   .site-header::after { width: 42px; }
   .brand { gap: 9px; }
-  .brand-mark { width: 35px; height: 35px; }
+  .brand-mark { width: 38px; height: 38px; }
   .brand-copy strong { max-width: 180px; font-size: 9px; letter-spacing: .12em; }
   .brand-copy small { font-size: 7px; }
   .main-nav { display: none; }
   .customer-account-link { margin-left: auto; margin-right: 10px; font-size: 8px; }
   .button-small { min-height: 37px; padding-inline: 12px; gap: 7px; font-size: 8px; }
-  .hero { min-height: 650px; height: calc(91svh - 69px); }
-  .hero-slide { background-position: 58% center; }
+  .hero { min-height: 610px; height: calc(92svh - 72px); }
+  .hero-video { object-position: 58% center; }
   .hero-shade { background: linear-gradient(90deg, rgba(17,16,14,.82), rgba(17,16,14,.33)), linear-gradient(0deg, rgba(12,12,11,.48), transparent 55%); }
   .hero-content { left: 8%; right: 7%; top: 47%; transform: translateY(-43%); }
   .hero-content .eyebrow { margin-bottom: 21px; font-size: 8px; }

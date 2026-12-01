@@ -190,7 +190,7 @@ export default function BookingDialog({
           <section className="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-title">
             <div className="booking-modal-head">
               <a className="brand booking-brand" href="#top" onClick={() => setOpen(false)}>
-                <span className="brand-mark"><span>SA</span></span>
+                <span className="brand-mark brand-logo-image" style={{ backgroundImage: 'url("/hair-lounge-logo.jpg")', backgroundSize: "cover", backgroundPosition: "center", border: 0 }} />
                 <span className="brand-copy"><strong>RANDEVU</strong><small>SAÇINA İYİ BAK</small></span>
               </a>
               <button className="icon-button" type="button" aria-label="Randevu penceresini kapat" autoFocus onClick={() => setOpen(false)}><X size={20} /></button>
