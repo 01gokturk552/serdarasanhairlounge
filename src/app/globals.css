@@ -134,11 +134,41 @@ button { color: inherit; }
   background: #25221f;
   color: #fff;
 }
-.hero-image, .hero-shade { position: absolute; inset: 0; z-index: -1; }
-.hero-image {
-  background: url("https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=2200&q=88") center 48% / cover no-repeat;
+.hero-carousel, .hero-shade { position: absolute; inset: 0; z-index: -1; }
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  background-position: center 48%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: scale(1.055);
+  transition: opacity 900ms ease, transform 7s ease;
+}
+.hero-slide.active {
+  opacity: 1;
   transform: scale(1.015);
-  animation: hero-zoom 14s ease-out both;
+}
+.hero-slide-controls {
+  position: absolute;
+  right: 7.3%;
+  bottom: 105px;
+  z-index: 3;
+  display: flex;
+  gap: 7px;
+}
+.hero-slide-controls button {
+  width: 24px;
+  height: 3px;
+  padding: 0;
+  border: 0;
+  background: rgba(255,255,255,.38);
+  cursor: pointer;
+  transition: width 220ms ease, background 220ms ease;
+}
+.hero-slide-controls button.active {
+  width: 42px;
+  background: var(--gold-light);
 }
 .hero-shade {
   background:
@@ -631,7 +661,7 @@ h1 em, h2 em { color: var(--gold-light); font-weight: 400; }
   .customer-account-link { margin-left: auto; margin-right: 10px; font-size: 8px; }
   .button-small { min-height: 37px; padding-inline: 12px; gap: 7px; font-size: 8px; }
   .hero { min-height: 650px; height: calc(91svh - 69px); }
-  .hero-image { background-position: 58% center; }
+  .hero-slide { background-position: 58% center; }
   .hero-shade { background: linear-gradient(90deg, rgba(17,16,14,.82), rgba(17,16,14,.33)), linear-gradient(0deg, rgba(12,12,11,.48), transparent 55%); }
   .hero-content { left: 8%; right: 7%; top: 47%; transform: translateY(-43%); }
   .hero-content .eyebrow { margin-bottom: 21px; font-size: 8px; }
@@ -1102,6 +1132,38 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .gallery-photo {
   min-height: 310px;
   border: 1px solid rgba(232,229,216,.08);
+}
+.gallery-frame {
+  position: relative;
+  overflow: hidden;
+  background: #20221d;
+}
+.gallery-slide {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  opacity: 0;
+  transform: scale(1.075);
+  filter: saturate(.82) brightness(.82);
+  transition:
+    opacity 1400ms cubic-bezier(.45, 0, .2, 1),
+    transform 7s ease,
+    filter 1400ms ease;
+}
+.gallery-slide.active {
+  opacity: 1;
+  transform: scale(1.015);
+  filter: saturate(1) brightness(.96);
+}
+.gallery-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(180deg, transparent 55%, rgba(10,10,8,.42));
+  pointer-events: none;
 }
 .gallery-one { min-height: 310px; }
 .gallery-photo:hover { filter: brightness(.72) sepia(.08); }

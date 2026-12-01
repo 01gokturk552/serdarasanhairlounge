@@ -1,6 +1,8 @@
 import { ArrowDown, ArrowRight, ArrowUpRight, Clock3, MapPin, Scissors, Sparkles, Star } from "lucide-react";
 import { connection } from "next/server";
 import BookingDialog, { type BookingEmployee, type BookingService } from "@/components/booking-dialog";
+import HeroCarousel from "@/components/hero-carousel";
+import GalleryCarousel from "@/components/gallery-carousel";
 import { getPool } from "@/lib/db";
 
 export const instant = false;
@@ -146,7 +148,7 @@ export default async function Home() {
       </header>
 
       <section className="hero" id="top">
-        <div className="hero-image" role="img" aria-label="Klasik berber koltuğu ve sıcak ışıklarla premium berber salonu" />
+        <HeroCarousel />
         <div className="hero-shade" />
         <div className="hero-content">
           <p className="eyebrow"><span /> İYİ BİR KESİM, İYİ BİR HİS</p>
@@ -276,12 +278,7 @@ export default async function Home() {
             Instagram’da takip et <ArrowUpRight size={15} />
           </a>
         </div>
-        <div className="gallery-grid">
-          <div className="gallery-photo gallery-one" role="img" aria-label="Barber koltuğunda klasik saç kesimi" />
-          <div className="gallery-photo gallery-two" role="img" aria-label="Berber salonunda saç şekillendirme" />
-          <div className="gallery-photo gallery-three" role="img" aria-label="Sakal tıraşı ve bakım" />
-          <div className="gallery-photo gallery-four" role="img" aria-label="Salonun detayları" />
-        </div>
+        <GalleryCarousel />
       </section>
 
       <section className="reviews-section section-wrap">
